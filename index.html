@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth" id="root">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Elysium Escapes – Luxury Travel</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' }
+  </script>
+  <style>
+    body {
+      transition: background-color 0.8s ease, color 0.8s ease;
+      scroll-behavior: smooth;
+      background-image: url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+    }
+    section { opacity: 0; transform: translateY(40px); transition: opacity 1.2s ease-out, transform 1.2s ease-out; }
+    section.visible { opacity: 1; transform: translateY(0); }
+    .card-3d {
+      perspective: 1300px;
+      transition: transform 0.5s ease-out;
+    }
+    .card-inner {
+      transition: transform 0.3s ease-out;
+      transform-style: preserve-3d;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.25);
+    }
+    .card:hover .card-inner {
+      transform: scale(1.06);
+    }
+    #lamp-glow {
+      transition: opacity 0.6s, box-shadow 0.6s;
+    }
+    .dark #lamp-glow {
+      opacity: 0.8;
+      box-shadow: 0 0 80px #fbbf24, 0 0 140px #d97706;
+    }
+    nav a.active { @apply text-amber-600 font-bold border-b-2 border-amber-600 pb-1; }
+    #protected-message {
+      display: none;
+      background: rgba(0,0,0,0.7);
+      color: white;
+      padding: 2rem;
+      border-radius: 1rem;
+      max-width: 600px;
+      margin: 4rem auto;
+      text-align: center;
+    }
+    /* Detail page styles */
+    #detailPage {
+      animation: fadeInScale 0.7s ease-out forwards;
+    }
+    @keyframes fadeInScale {
+      from { opacity: 0; transform: scale(0.94); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .detail-hero-gradient {
+      background: linear-gradient(to bottom, rgba(0,0,0,0.2), rgba(0,0,0,0.7) 60%, #0f172a 100%);
+    }
+    .accent-teal { color: #2dd4bf; }
+    .bg-accent-teal { background-color: #2dd4bf; }
+  </style>
+</head>
+<body class="text-zinc-900 dark:text-white min-h-screen flex flex-col">
+
+  <!-- PREMIUM NAVBAR with new logo -->
+  <nav class="fixed top-0 left-0 right-0 z-50 bg-white/85 dark:bg-zinc-900/90 backdrop-blur-xl border-b border-zinc-200/60 dark:border-zinc-800/60 shadow-lg transition-all">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+      <div class="flex items-center gap-4">
+        <!-- Premium Logo -->
+        <div class="relative">
+          <div class="w-12 h-12 bg-gradient-to-br from-amber-400 via-amber-500 to-yellow-600 rounded-2xl flex items-center justify-center text-white text-4xl font-extrabold shadow-2xl ring-4 ring-amber-300/40 transform rotate-12">
+            ✧
+          </div>
+          <div class="absolute -bottom-1 left-1/2 -translate-x-1/2 w-20 h-1.5 bg-gradient-to-r from-amber-400 to-yellow-500 rounded-full blur-sm"></div>
+        </div>
+        <div>
+          <span class="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-amber-500 to-yellow-600 bg-clip-text text-transparent">Elysium</span>
+          <span class="block text-xs tracking-[4px] uppercase font-semibold text-amber-600/90 -mt-1">ESCAPES</span>
+        </div>
+      </div>
+      <div class="flex gap-8 md:gap-10 font-medium">
+        <a href="#home" class="hover:text-amber-600 transition-colors">Home</a>
+        <a href="#register" class="hover:text-amber-600 transition-colors">Register</a>
+        <a href="#login" class="hover:text-amber-600 transition-colors">Login</a>
+        <a href="#destinations" id="exploreLink" class="hover:text-amber-600 transition-colors">Explore</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- PULL-CHAIN LAMP -->
+  <div id="lamp-container" class="fixed top-20 right-8 md:right-12 z-[100] flex flex-col items-center cursor-pointer select-none">
+    <div class="w-8 h-16 bg-gradient-to-b from-amber-300 via-yellow-500 to-amber-800 rounded-t-3xl relative shadow-2xl">
+      <div id="lamp-glow" class="absolute -inset-8 bg-amber-400 rounded-full blur-3xl opacity-40"></div>
+    </div>
+    <div id="chain" class="w-[3px] bg-gradient-to-b from-amber-400 to-amber-700 h-40 relative overflow-hidden transition-all duration-700">
+      <div class="absolute inset-0 bg-[repeating-linear-gradient(transparent_0,transparent_6px,#d97706_6px,#d97706_12px)]"></div>
+    </div>
+    <div id="pull-handle" class="w-11 h-11 -mt-3 bg-gradient-to-br from-amber-300 to-yellow-600 rounded-full shadow-2xl border-4 border-amber-200 flex items-center justify-center cursor-grab active:cursor-grabbing transition-transform">
+      <div class="w-4 h-4 bg-amber-900 rounded-full"></div>
+    </div>
+  </div>
+
+  <!-- HOME / LANDING -->
+  <section id="home" class="min-h-screen flex items-center justify-center relative pt-24 flex-grow">
+    <div class="absolute inset-0 bg-gradient-to-b from-black/50 via-black/40 to-black/60"></div>
+    <div class="relative z-10 max-w-5xl mx-auto px-6 text-center text-white">
+      <h1 class="text-5xl md:text-7xl font-extrabold tracking-tight mb-6 drop-shadow-2xl animate-fade-in">Discover Paradise on Earth</h1>
+      <p class="text-xl md:text-2xl mb-10 max-w-3xl mx-auto drop-shadow-lg">Curated luxury journeys to the world's most breathtaking destinations</p>
+      <div class="flex flex-col sm:flex-row gap-6 justify-center">
+        <a href="#destinations" class="px-10 py-5 bg-amber-600 hover:bg-amber-700 rounded-full text-lg font-semibold transition shadow-xl hover:scale-105">Explore Now</a>
+        <a href="#login" class="px-10 py-5 border-2 border-white hover:bg-white hover:text-black rounded-full text-lg font-semibold transition hover:scale-105">Member Login</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- REGISTER -->
+  <section id="register" class="py-24 bg-gradient-to-br from-zinc-100/80 to-amber-50/60 dark:from-zinc-900/80 dark:to-zinc-800/60 backdrop-blur-sm">
+    <div class="max-w-md mx-auto px-6">
+      <div class="bg-white/95 dark:bg-zinc-800/95 p-10 rounded-2xl shadow-2xl border border-zinc-200/50 dark:border-zinc-700/50 backdrop-blur-md">
+        <h2 class="text-3xl font-bold text-center mb-8">Create Your Account</h2>
+        <form id="registerForm">
+          <div class="mb-5">
+            <label class="block mb-2 font-medium">Username</label>
+            <input type="text" id="reg-username" required class="w-full px-4 py-3 border rounded-lg dark:bg-zinc-700 dark:border-zinc-600 focus:outline-none focus:ring-2 focus:ring-amber-500">
+          </div>
+          <div class="mb-5">
+            <label class="block mb-2 font-medium">Email</label>
+            <input type="email" id="reg-email" required class="w-full px-4 py-3 border rounded-lg dark:bg-zinc-700 dark:border-zinc-600 focus:outline-none focus:ring-2 focus:ring-amber-500">
+          </div>
+          <div class="mb-6">
+            <label class="block mb-2 font-medium">Password</label>
+            <input type="password" id="reg-password" required class="w-full px-4 py-3 border rounded-lg dark:bg-zinc-700 dark:border-zinc-600 focus:outline-none focus:ring-2 focus:ring-amber-500">
+          </div>
+          <button type="submit" class="w-full py-4 bg-amber-600 hover:bg-amber-700 text-white rounded-full font-semibold transition hover:scale-105">Register</button>
+        </form>
+        <p class="text-center mt-6">Already have an account? <a href="#login" class="text-amber-600 hover:underline">Login</a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOGIN -->
+  <section id="login" class="py-24 bg-gradient-to-br from-zinc-50/80 to-amber-50/30 dark:from-zinc-950/80 dark:to-zinc-900/60 backdrop-blur-sm">
+    <div class="max-w-md mx-auto px-6">
+      <div class="bg-white/95 dark:bg-zinc-800/95 p-10 rounded-2xl shadow-2xl border border-zinc-200/50 dark:border-zinc-700/50 backdrop-blur-md">
+        <h2 class="text-3xl font-bold text-center mb-8">Welcome Back</h2>
+        <form id="loginForm">
+          <div class="mb-6">
+            <label class="block mb-2 font-medium">Username</label>
+            <input type="text" id="login-username" required class="w-full px-4 py-3 border rounded-lg dark:bg-zinc-700 dark:border-zinc-600 focus:outline-none focus:ring-2 focus:ring-amber-500">
+          </div>
+          <div class="mb-6">
+            <label class="block mb-2 font-medium">Password</label>
+            <input type="password" id="login-password" required class="w-full px-4 py-3 border rounded-lg dark:bg-zinc-700 dark:border-zinc-600 focus:outline-none focus:ring-2 focus:ring-amber-500">
+          </div>
+          <button type="submit" class="w-full py-4 bg-amber-600 hover:bg-amber-700 text-white rounded-full font-semibold transition hover:scale-105">Login</button>
+        </form>
+        <p class="text-center mt-6">New here? <a href="#register" class="text-amber-600 hover:underline">Register now</a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- DESTINATIONS – PROTECTED -->
+  <section id="destinations" class="py-24 bg-gradient-to-br from-amber-50/40 to-zinc-100/60 dark:from-zinc-900/70 dark:to-zinc-950/70 backdrop-blur-sm">
+    <div class="max-w-7xl mx-auto px-6">
+      <h1 class="text-5xl md:text-6xl font-extrabold text-center mb-16">Iconic Destinations of the World</h1>
+
+      <div id="protected-message">
+        <h2 class="text-3xl font-bold mb-4">Please Login First</h2>
+        <p class="mb-6">You need to be registered and logged in to view our exclusive travel destinations.</p>
+        <a href="#login" class="inline-block px-8 py-4 bg-amber-600 hover:bg-amber-700 text-white rounded-full font-semibold transition">Go to Login</a>
+      </div>
+
+      <div id="destinations-content" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+
+        <!-- Paris -->
+        <div class="card-3d">
+          <div class="card-inner bg-white dark:bg-zinc-800 rounded-2xl overflow-hidden cursor-pointer" onclick="showDestination('paris')">
+            <img src="https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=800" alt="Paris" class="w-full h-48 object-cover">
+            <div class="p-6">
+              <h3 class="text-2xl font-bold mb-2">Paris, France</h3>
+              <p class="text-zinc-600 dark:text-zinc-300 mb-4">City of Lights, romance, art</p>
+              <span class="text-amber-600 hover:underline">Explore →</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tokyo -->
+        <div class="card-3d">
+          <div class="card-inner bg-white dark:bg-zinc-800 rounded-2xl overflow-hidden cursor-pointer" onclick="showDestination('tokyo')">
+            <img src="https://images.unsplash.com/photo-1540959733332-eab4c3e9d9e3?w=800" alt="Tokyo" class="w-full h-48 object-cover">
+            <div class="p-6">
+              <h3 class="text-2xl font-bold mb-2">Tokyo, Japan</h3>
+              <p class="text-zinc-600 dark:text-zinc-300 mb-4">Neon lights, temples, future meets past</p>
+              <span class="text-amber-600 hover:underline">Explore →</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- New York -->
+        <div class="card-3d">
+          <div class="card-inner bg-white dark:bg-zinc-800 rounded-2xl overflow-hidden cursor-pointer" onclick="showDestination('newyork')">
+            <img src="https://images.unsplash.com/photo-1496442226666-8d4d0e2dfb42?w=800" alt="New York" class="w-full h-48 object-cover">
+            <div class="p-6">
+              <h3 class="text-2xl font-bold mb-2">New York City, USA</h3>
+              <p class="text-zinc-600 dark:text-zinc-300 mb-4">The city that never sleeps</p>
+              <span class="text-amber-600 hover:underline">Explore →</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rome -->
+        <div class="card-3d">
+          <div class="card-inner bg-white dark:bg-zinc-800 rounded-2xl overflow-hidden cursor-pointer" onclick="showDestination('rome')">
+            <img src="https://images.unsplash.com/photo-1551183053-bf91a1d2d2ec?w=800" alt="Rome" class="w-full h-48 object-cover">
+            <div class="p-6">
+              <h3 class="text-2xl font-bold mb-2">Rome, Italy</h3>
+              <p class="text-zinc-600 dark:text-zinc-300 mb-4">Eternal City, history & gelato</p>
+              <span class="text-amber-600 hover:underline">Explore →</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bali -->
+        <div class="card-3d">
+          <div class="card-inner bg-white dark:bg-zinc-800 rounded-2xl overflow-hidden cursor-pointer" onclick="showDestination('bali')">
+            <img src="https://images.unsplash.com/photo-1539367628448-4bc5c9d171c8?w=800" alt="Bali" class="w-full h-48 object-cover">
+            <div class="p-6">
+              <h3 class="text-2xl font-bold mb-2">Bali, Indonesia</h3>
+              <p class="text-zinc-600 dark:text-zinc-300 mb-4">Rice terraces, temples, beaches</p>
+              <span class="text-amber-600 hover:underline">Explore →</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Santorini -->
+        <div class="card-3d">
+          <div class="card-inner bg-white dark:bg-zinc-800 rounded-2xl overflow-hidden cursor-pointer" onclick="showDestination('santorini')">
+            <img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=800" alt="Santorini" class="w-full h-48 object-cover">
+            <div class="p-6">
+              <h3 class="text-2xl font-bold mb-2">Santorini, Greece</h3>
+              <p class="text-zinc-600 dark:text-zinc-300 mb-4">White houses, blue domes, sunsets</p>
+              <span class="text-amber-600 hover:underline">Explore →</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dubai -->
+        <div class="card-3d">
+          <div class="card-inner bg-white dark:bg-zinc-800 rounded-2xl overflow-hidden cursor-pointer" onclick="showDestination('dubai')">
+            <img src="https://images.unsplash.com/photo-1546412414-8035e9f85539?w=800" alt="Dubai" class="w-full h-48 object-cover">
+            <div class="p-6">
+              <h3 class="text-2xl font-bold mb-2">Dubai, UAE</h3>
+              <p class="text-zinc-600 dark:text-zinc-300 mb-4">Skyscrapers, luxury, desert</p>
+              <span class="text-amber-600 hover:underline">Explore →</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sydney -->
+        <div class="card-3d">
+          <div class="card-inner bg-white dark:bg-zinc-800 rounded-2xl overflow-hidden cursor-pointer" onclick="showDestination('sydney')">
+            <img src="https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?w=800" alt="Sydney" class="w-full h-48 object-cover">
+            <div class="p-6">
+              <h3 class="text-2xl font-bold mb-2">Sydney, Australia</h3>
+              <p class="text-zinc-600 dark:text-zinc-300 mb-4">Opera House, Harbour Bridge</p>
+              <span class="text-amber-600 hover:underline">Explore →</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Machu Picchu -->
+        <div class="card-3d">
+          <div class="card-inner bg-white dark:bg-zinc-800 rounded-2xl overflow-hidden cursor-pointer" onclick="showDestination('machupicchu')">
+            <img src="https://images.unsplash.com/photo-1580130718646-9f694209b207?w=800" alt="Machu Picchu" class="w-full h-48 object-cover">
+            <div class="p-6">
+              <h3 class="text-2xl font-bold mb-2">Machu Picchu, Peru</h3>
+              <p class="text-zinc-600 dark:text-zinc-300 mb-4">Inca citadel in the clouds</p>
+              <span class="text-amber-600 hover:underline">Explore →</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kyoto -->
+        <div class="card-3d">
+          <div class="card-inner bg-white dark:bg-zinc-800 rounded-2xl overflow-hidden cursor-pointer" onclick="showDestination('kyoto')">
+            <img src="https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=800" alt="Kyoto" class="w-full h-48 object-cover">
+            <div class="p-6">
+              <h3 class="text-2xl font-bold mb-2">Kyoto, Japan</h3>
+              <p class="text-zinc-600 dark:text-zinc-300 mb-4">Temples, gardens, geisha culture</p>
+              <span class="text-amber-600 hover:underline">Explore →</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cape Town -->
+        <div class="card-3d">
+          <div class="card-inner bg-white dark:bg-zinc-800 rounded-2xl overflow-hidden cursor-pointer" onclick="showDestination('capetown')">
+            <img src="https://images.unsplash.com/photo-1569250581609-6a0ec4a7e4e8?w=800" alt="Cape Town" class="w-full h-48 object-cover">
+            <div class="p-6">
+              <h3 class="text-2xl font-bold mb-2">Cape Town, South Africa</h3>
+              <p class="text-zinc-600 dark:text-zinc-300 mb-4">Table Mountain, beaches, wine</p>
+              <span class="text-amber-600 hover:underline">Explore →</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Banff -->
+        <div class="card-3d">
+          <div class="card-inner bg-white dark:bg-zinc-800 rounded-2xl overflow-hidden cursor-pointer" onclick="showDestination('banff')">
+            <img src="https://images.unsplash.com/photo-1540979388789-7cee28a1cdc9?w=800" alt="Banff" class="w-full h-48 object-cover">
+            <div class="p-6">
+              <h3 class="text-2xl font-bold mb-2">Banff, Canada</h3>
+              <p class="text-zinc-600 dark:text-zinc-300 mb-4">Turquoise lakes, Rocky Mountains</p>
+              <span class="text-amber-600 hover:underline">Explore →</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Reykjavik -->
+        <div class="card-3d">
+          <div class="card-inner bg-white dark:bg-zinc-800 rounded-2xl overflow-hidden cursor-pointer" onclick="showDestination('reykjavik')">
+            <img src="https://images.unsplash.com/photo-1476610182048-b07ef625fd2f?w=800" alt="Reykjavik" class="w-full h-48 object-cover">
+            <div class="p-6">
+              <h3 class="text-2xl font-bold mb-2">Reykjavik, Iceland</h3>
+              <p class="text-zinc-600 dark:text-zinc-300 mb-4">Northern Lights, hot springs</p>
+              <span class="text-amber-600 hover:underline">Explore →</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Queenstown -->
+        <div class="card-3d">
+          <div class="card-inner bg-white dark:bg-zinc-800 rounded-2xl overflow-hidden cursor-pointer" onclick="showDestination('queenstown')">
+            <img src="https://images.unsplash.com/photo-1516426122078-c23e76319801?w=800" alt="Queenstown" class="w-full h-48 object-cover">
+            <div class="p-6">
+              <h3 class="text-2xl font-bold mb-2">Queenstown, New Zealand</h3>
+              <p class="text-zinc-600 dark:text-zinc-300 mb-4">Adventure capital, fjords</p>
+              <span class="text-amber-600 hover:underline">Explore →</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Maldives -->
+        <div class="card-3d">
+          <div class="card-inner bg-white dark:bg-zinc-800 rounded-2xl overflow-hidden cursor-pointer" onclick="showDestination('maldives')">
+            <img src="https://images.unsplash.com/photo-1514282401047-d9a3e1c4e6e8?w=800" alt="Maldives" class="w-full h-48 object-cover">
+            <div class="p-6">
+              <h3 class="text-2xl font-bold mb-2">Maldives</h3>
+              <p class="text-zinc-600 dark:text-zinc-300 mb-4">Overwater villas, turquoise waters</p>
+              <span class="text-amber-600 hover:underline">Explore →</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Inline Details Modal (fallback) -->
+      <div id="detailsModal" class="fixed inset-0 bg-black/70 hidden flex items-center justify-center z-50">
+        <div class="bg-white dark:bg-zinc-800 p-10 rounded-2xl max-w-2xl mx-4 relative shadow-2xl max-h-[90vh] overflow-y-auto">
+          <button onclick="closeDetails()" class="absolute top-4 right-6 text-3xl font-bold">&times;</button>
+          <h2 id="detailTitle" class="text-4xl font-bold mb-6"></h2>
+          <p id="detailDesc" class="text-lg mb-6 leading-relaxed"></p>
+          <p class="font-medium">Location: <span id="detailAddr" class="text-amber-600 font-semibold"></span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DEDICATED DESTINATION DETAIL PAGE -->
+  <div id="detailPage" class="hidden fixed inset-0 bg-zinc-950 overflow-y-auto z-[200]">
+    <div class="relative min-h-screen">
+      <!-- Hero Image -->
+      <div id="detailHero" class="h-[70vh] md:h-[85vh] bg-cover bg-center relative">
+        <div class="absolute inset-0 detail-hero-gradient"></div>
+        <div class="absolute bottom-16 left-8 md:left-16 text-white max-w-4xl">
+          <h1 id="detailTitle" class="text-5xl md:text-7xl font-extrabold drop-shadow-2xl"></h1>
+          <p id="detailSubtitle" class="text-2xl md:text-3xl mt-4 accent-teal drop-shadow-lg"></p>
+        </div>
+        <button onclick="closeDetailPage()" class="absolute top-8 right-8 text-white text-5xl hover:text-amber-400 transition transform hover:scale-110">×</button>
+      </div>
+
+      <!-- Main Content -->
+      <div class="max-w-6xl mx-auto px-6 -mt-32 md:-mt-48 relative z-10 pb-24">
+        <div class="bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xl rounded-3xl shadow-2xl p-8 md:p-16 border border-amber-500/20">
+          <!-- Description -->
+          <p id="detailDesc" class="text-lg md:text-xl leading-relaxed mb-12 text-zinc-700 dark:text-zinc-300"></p>
+
+          <!-- What's Famous -->
+          <h2 class="text-4xl font-bold mb-10 accent-teal">What Makes It Famous</h2>
+          <div id="famousThings" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-16"></div>
+
+          <!-- Gallery -->
+          <h2 class="text-4xl font-bold mb-10 accent-teal">Visual Journey</h2>
+          <div id="detailGallery" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5"></div>
+
+          <!-- Booking Teaser -->
+          <div class="mt-16 text-center">
+            <h3 class="text-3xl font-bold mb-6">Ready for Your Dream Escape?</h3>
+            <button onclick="startPlanningTrip()"
+                    class="px-12 py-6 bg-gradient-to-r from-amber-500 to-yellow-600 hover:from-amber-600 hover:to-yellow-700 text-white text-xl font-bold rounded-full shadow-2xl transform hover:scale-105 transition-all duration-300">
+              Start Planning Your Trip →
+            </button>
+            <p class="mt-4 text-zinc-500 dark:text-zinc-400 text-sm">
+              We'll redirect you to Google Flights to find the best deals
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-zinc-900/90 backdrop-blur-md text-zinc-300 py-12 mt-auto border-t border-zinc-800/50">
+    <div class="max-w-7xl mx-auto px-6 grid md:grid-cols-3 gap-10">
+      <div>
+        <h3 class="text-2xl font-bold text-white mb-4">Elysium Escapes</h3>
+        <p>Premium travel experiences to the world's finest destinations.</p>
+      </div>
+      <div>
+        <h4 class="text-lg font-semibold text-white mb-4">Quick Links</h4>
+        <ul class="space-y-2">
+          <li><a href="#home" class="hover:text-amber-400 transition">Home</a></li>
+          <li><a href="#register" class="hover:text-amber-400 transition">Register</a></li>
+          <li><a href="#login" class="hover:text-amber-400 transition">Login</a></li>
+          <li><a href="#destinations" class="hover:text-amber-400 transition">Explore</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="text-lg font-semibold text-white mb-4">Contact Us</h4>
+        <p>Email: hello@elysiumescapes.com</p>
+        <p>Phone: +91 98765 43210</p>
+        <p>Address: Chidambaram, Tamil Nadu, India</p>
+      </div>
+    </div>
+    <div class="text-center mt-10 border-t border-zinc-800 pt-6 text-sm">
+      <p>© 2026 Elysium Escapes. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- JAVASCRIPT -->
+  <script>
+    // Theme & Lamp
+    let isDark = localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    if (isDark) document.getElementById('root').classList.add('dark');
+
+    const handle = document.getElementById('pull-handle');
+    const chain = document.getElementById('chain');
+    let dragging = false, startY = 0, pullDist = 0;
+
+    function toggleTheme() {
+      isDark = !isDark;
+      document.getElementById('root').classList.toggle('dark', isDark);
+      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    }
+
+    handle.addEventListener('mousedown', e => { dragging = true; startY = e.clientY; pullDist = 0; handle.style.transition = 'none'; });
+    document.addEventListener('mousemove', e => {
+      if (!dragging) return;
+      pullDist = Math.max(0, Math.min(e.clientY - startY, 120));
+      handle.style.transform = `translateY(${pullDist}px)`;
+      chain.style.height = `${160 + pullDist}px`;
+    });
+    document.addEventListener('mouseup', () => {
+      if (!dragging) return;
+      dragging = false;
+      handle.style.transition = 'transform 0.7s cubic-bezier(0.68,-0.55,0.265,1.55)';
+      handle.style.transform = 'translateY(0)';
+      chain.style.transition = 'height 0.7s';
+      chain.style.height = '160px';
+      setTimeout(() => { handle.style.transition = ''; chain.style.transition = ''; }, 700);
+      if (pullDist > 60) toggleTheme();
+    });
+    document.getElementById('lamp-container').addEventListener('click', e => {
+      if (e.target.closest('#pull-handle')) return;
+      toggleTheme();
+    });
+
+    // Fade-in on scroll
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('section').forEach(sec => observer.observe(sec));
+
+    // Active nav link
+    window.addEventListener('scroll', () => {
+      let current = '';
+      document.querySelectorAll('section[id]').forEach(section => {
+        const sectionTop = section.offsetTop - 120;
+        if (scrollY >= sectionTop) current = section.getAttribute('id');
+      });
+      document.querySelectorAll('nav a').forEach(a => {
+        a.classList.remove('active');
+        if (a.getAttribute('href') === `#${current}`) a.classList.add('active');
+      });
+    });
+
+    // 3D Card Tilt
+    document.querySelectorAll('.card-3d').forEach(card => {
+      card.addEventListener('mousemove', e => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left - rect.width / 2;
+        const y = e.clientY - rect.top - rect.height / 2;
+        const rotateY = (x / rect.width) * 28;
+        const rotateX = -(y / rect.height) * 28;
+        card.querySelector('.card-inner').style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.04)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        card.querySelector('.card-inner').style.transform = 'rotateX(0deg) rotateY(0deg) scale(1)';
+      });
+    });
+
+    // Register
+    document.getElementById('registerForm')?.addEventListener('submit', e => {
+      e.preventDefault();
+      const un = document.getElementById('reg-username').value.trim();
+      const em = document.getElementById('reg-email').value.trim();
+      const pw = document.getElementById('reg-password').value;
+      if (!un || !pw) return alert('Username & password required');
+      if (localStorage.getItem(`user_${un}`)) return alert('Username already taken');
+      localStorage.setItem(`user_${un}`, JSON.stringify({email: em, password: pw}));
+      alert('Registration successful! Please login now.');
+      window.location.hash = '#login';
+    });
+
+    // Login
+    document.getElementById('loginForm')?.addEventListener('submit', e => {
+      e.preventDefault();
+      const un = document.getElementById('login-username').value.trim();
+      const pw = document.getElementById('login-password').value;
+      const data = localStorage.getItem(`user_${un}`);
+      if (!data) return alert('User not found – please register first');
+      const user = JSON.parse(data);
+      if (user.password !== pw) return alert('Incorrect password');
+      localStorage.setItem('currentUser', un);
+      alert(`Welcome, ${un}!`);
+      window.location.hash = '#destinations';
+      document.getElementById('destinations-content').classList.remove('hidden');
+      document.getElementById('protected-message').style.display = 'none';
+    });
+
+    // Protect destinations
+    function checkAuth() {
+      const isLoggedIn = !!localStorage.getItem('currentUser');
+      const content = document.getElementById('destinations-content');
+      const msg = document.getElementById('protected-message');
+      if (isLoggedIn) {
+        content.classList.remove('hidden');
+        msg.style.display = 'none';
+      } else {
+        content.classList.add('hidden');
+        msg.style.display = 'block';
+      }
+    }
+
+    window.addEventListener('load', checkAuth);
+    window.addEventListener('hashchange', () => {
+      if (location.hash === '#destinations') checkAuth();
+    });
+
+    // ────────────────────────────────────────────────
+    // Destination Detail Page
+    // ────────────────────────────────────────────────
+    function showDestination(slug) {
+      const destinations = {
+        paris: {
+          title: "Paris, France",
+          subtitle: "The City of Eternal Romance & Lights",
+          hero: "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80",
+          description: "Paris captivates with its timeless elegance, world-class art, romantic streets, and exquisite cuisine. From the iconic Eiffel Tower sparkling at night to the masterpieces of the Louvre and the charming cafés of Montmartre, Paris is a dream destination that never disappoints.",
+          famous: [
+            { icon: "🗼", name: "Eiffel Tower", desc: "Iconic iron lattice tower offering panoramic views of the city" },
+            { icon: "🖼️", name: "Louvre Museum", desc: "Home to the Mona Lisa, Venus de Milo and thousands of masterpieces" },
+            { icon: "⛪", name: "Notre-Dame Cathedral", desc: "Gothic architectural marvel on the Seine" },
+            { icon: "🌹", name: "Champs-Élysées & Arc de Triomphe", desc: "Famous avenue and triumphal arch" },
+            { icon: "☕", name: "Montmartre & Sacré-Cœur", desc: "Artistic hilltop district with stunning basilica views" }
+          ],
+          gallery: [
+            "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=800",
+            "https://images.unsplash.com/photo-1549144511-4e6b2f49e2d4?w=800",
+            "https://images.unsplash.com/photo-1511739000-159d5c0e25d8?w=800",
+            "https://images.unsplash.com/photo-1499856871958-5b9627545d1a?w=800",
+            "https://images.unsplash.com/photo-1513694203232-719a280e022f?w=800"
+          ]
+        },
+        tokyo: {
+          title: "Tokyo, Japan",
+          subtitle: "Futuristic Metropolis Meets Ancient Tradition",
+          hero: "https://images.unsplash.com/photo-1540959733332-eab4c3e9d9e3?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80",
+          description: "Tokyo is a breathtaking blend of ultra-modern technology, serene shrines, incredible food culture, and vibrant neighborhoods. From the iconic Shibuya Crossing to peaceful temples and world-class sushi, it offers endless discovery.",
+          famous: [
+            { icon: "🚶‍♂️", name: "Shibuya Crossing", desc: "World's busiest pedestrian crossing" },
+            { icon: "🛕", name: "Senso-ji Temple", desc: "Tokyo's oldest Buddhist temple in Asakusa" },
+            { icon: "🌆", name: "Tokyo Skytree", desc: "Tallest tower in the world with panoramic views" },
+            { icon: "🍣", name: "Tsukiji Outer Market", desc: "Fresh seafood and street food paradise" },
+            { icon: "🌸", name: "Cherry Blossom Season", desc: "Hanami picnics in parks across the city" }
+          ],
+          gallery: [
+            "https://images.unsplash.com/photo-1540959733332-eab4c3e9d9e3?w=800",
+            "https://images.unsplash.com/photo-1542051841854-40f5f6d3e9e6?w=800",
+            "https://images.unsplash.com/photo-1541364983171-a8ba4e4e5c06?w=800",
+            "https://images.unsplash.com/photo-1541364983171-a8ba4e4e5c06?w=800",
+            "https://images.unsplash.com/photo-1490806843957-31f7e0a0b9e0?w=800"
+          ]
+        },
+        newyork: {
+          title: "New York City, USA",
+          subtitle: "The City That Never Sleeps",
+          hero: "https://images.unsplash.com/photo-1496442226666-8d4d0e2dfb42?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80",
+          description: "New York City is the ultimate urban adventure — iconic skyscrapers, world-class museums, Broadway shows, diverse neighborhoods, and endless energy.",
+          famous: [
+            { icon: "🗽", name: "Statue of Liberty", desc: "Symbol of freedom and opportunity" },
+            { icon: "🗼", name: "Empire State Building", desc: "Art Deco icon with 86th-floor observatory" },
+            { icon: "🎭", name: "Broadway", desc: "World-famous theater district" },
+            { icon: "🌳", name: "Central Park", desc: "Urban oasis in the heart of Manhattan" },
+            { icon: "🕹️", name: "Times Square", desc: "Neon lights and the crossroads of the world" }
+          ],
+          gallery: [
+            "https://images.unsplash.com/photo-1496442226666-8d4d0e2dfb42?w=800",
+            "https://images.unsplash.com/photo-1546431315-6f2b3d7e3d3c?w=800",
+            "https://images.unsplash.com/photo-1501594907352-7e242c379b08?w=800",
+            "https://images.unsplash.com/photo-1506194753688-0e2e1a0a6e0e?w=800",
+            "https://images.unsplash.com/photo-1512453979798-8ea266cf8880?w=800"
+          ]
+        },
+        rome: {
+          title: "Rome, Italy",
+          subtitle: "The Eternal City",
+          hero: "https://images.unsplash.com/photo-1551183053-bf91a1d2d2ec?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80",
+          description: "Rome is a living museum of ancient history, Renaissance art, and la dolce vita. From the Colosseum to the Vatican, every step reveals centuries of civilization.",
+          famous: [
+            { icon: "🏟️", name: "Colosseum", desc: "Ancient amphitheater symbol of Roman Empire" },
+            { icon: "⛲", name: "Trevi Fountain", desc: "Baroque masterpiece – toss a coin for luck" },
+            { icon: "🗝️", name: "Vatican City", desc: "Sistine Chapel, St. Peter’s Basilica" },
+            { icon: "🍝", name: "Authentic Italian Cuisine", desc: "Carbonara, cacio e pepe, gelato" },
+            { icon: "🛵", name: "Spanish Steps & Piazza di Spagna", desc: "Iconic staircase and shopping area" }
+          ],
+          gallery: [
+            "https://images.unsplash.com/photo-1551183053-bf91a1d2d2ec?w=800",
+            "https://images.unsplash.com/photo-1515549823013-5d6d2d2e6c9e?w=800",
+            "https://images.unsplash.com/photo-1525874684015-0241eb8e1974?w=800",
+            "https://images.unsplash.com/photo-1552832230-c3c233d55826?w=800"
+          ]
+        },
+        bali: {
+          title: "Bali, Indonesia",
+          subtitle: "Island of the Gods",
+          hero: "https://images.unsplash.com/photo-1539367628448-4bc5c9d171c8?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80",
+          description: "Bali combines spiritual temples, lush rice terraces, volcanic landscapes, and world-class beaches — a perfect blend of culture, nature, and relaxation.",
+          famous: [
+            { icon: "🛕", name: "Tanah Lot Temple", desc: "Iconic sea temple at sunset" },
+            { icon: "🌾", name: "Tegalalang Rice Terraces", desc: "Stunning green stepped fields" },
+            { icon: "🏖️", name: "Beaches of Seminyak & Nusa Dua", desc: "Luxury resorts and surfing" },
+            { icon: "🌋", name: "Mount Batur Sunrise Trek", desc: "Active volcano hike with epic views" },
+            { icon: "🧘", name: "Ubud Yoga & Wellness", desc: "Spiritual and healing center of Bali" }
+          ],
+          gallery: [
+            "https://images.unsplash.com/photo-1539367628448-4bc5c9d171c8?w=800",
+            "https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?w=800",
+            "https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=800",
+            "https://images.unsplash.com/photo-1564760055714-d600a3c2e1d4?w=800"
+          ]
+        },
+        santorini: {
+          title: "Santorini, Greece",
+          subtitle: "White & Blue Paradise",
+          hero: "https://images.unsplash.com/photo-1501785888041-af3ef285b470?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80",
+          description: "Santorini is famous for its dramatic caldera views, white-washed buildings with blue domes, stunning sunsets, and romantic atmosphere.",
+          famous: [
+            { icon: "🌅", name: "Oia Sunsets", desc: "World-famous caldera sunset views" },
+            { icon: "🏠", name: "Blue-Domed Churches", desc: "Iconic Cycladic architecture" },
+            { icon: "🏝️", name: "Black Sand Beaches", desc: "Unique volcanic beaches" },
+            { icon: "🍷", name: "Volcanic Wine Tasting", desc: "Assyrtiko wines from volcanic soil" },
+            { icon: "🪨", name: "Akrotiri Archaeological Site", desc: "Ancient Minoan settlement" }
+          ],
+          gallery: [
+            "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=800",
+            "https://images.unsplash.com/photo-1505761671935-60b3a0a9b6e2?w=800",
+            "https://images.unsplash.com/photo-1533105079780-92b9be482077?w=800",
+            "https://images.unsplash.com/photo-1506929562872-bb421503ef7e?w=800"
+          ]
+        },
+        dubai: {
+          title: "Dubai, UAE",
+          subtitle: "City of the Future",
+          hero: "https://images.unsplash.com/photo-1546412414-8035e9f85539?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80",
+          description: "Dubai blends ultra-modern architecture, luxury shopping, desert adventures, and man-made wonders into one dazzling destination.",
+          famous: [
+            { icon: "🏙️", name: "Burj Khalifa", desc: "World's tallest building" },
+            { icon: "🕌", name: "Palm Jumeirah", desc: "Man-made island with luxury resorts" },
+            { icon: "🛍️", name: "Dubai Mall", desc: "Largest shopping mall with aquarium" },
+            { icon: "🏜️", name: "Desert Safari", desc: "Dune bashing & Bedouin camps" },
+            { icon: "🌆", name: "Dubai Marina", desc: "Skyscrapers & yacht-lined promenade" }
+          ],
+          gallery: [
+            "https://images.unsplash.com/photo-1546412414-8035e9f85539?w=800",
+            "https://images.unsplash.com/photo-1548683996-9d0a0e3d8d5c?w=800",
+            "https://images.unsplash.com/photo-1548683996-9d0a0e3d8d5c?w=800",
+            "https://images.unsplash.com/photo-1569517282138-5e4d7d3d2f8c?w=800"
+          ]
+        },
+        sydney: {
+          title: "Sydney, Australia",
+          subtitle: "Harbour City of Wonders",
+          hero: "https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80",
+          description: "Sydney is defined by its stunning harbour, iconic Opera House, beautiful beaches, and vibrant lifestyle.",
+          famous: [
+            { icon: "🏛️", name: "Sydney Opera House", desc: "Architectural masterpiece" },
+            { icon: "🌉", name: "Harbour Bridge", desc: "Iconic steel arch bridge" },
+            { icon: "🏖️", name: "Bondi Beach", desc: "Famous surfing beach" },
+            { icon: "🌊", name: "Blue Mountains", desc: "Scenic day trip with Three Sisters" },
+            { icon: "🦘", name: "Taronga Zoo", desc: "Animals with harbour views" }
+          ],
+          gallery: [
+            "https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?w=800",
+            "https://images.unsplash.com/photo-1523987355521-c3b2b2c0c0f7?w=800",
+            "https://images.unsplash.com/photo-1506987362848-3d4d4b3f0d0f?w=800",
+            "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800"
+          ]
+        },
+        machupicchu: {
+          title: "Machu Picchu, Peru",
+          subtitle: "Lost City of the Incas",
+          hero: "https://images.unsplash.com/photo-1580130718646-9f694209b207?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80",
+          description: "Machu Picchu is an ancient Incan citadel set high in the Andes Mountains, offering breathtaking views and a glimpse into a lost civilization.",
+          famous: [
+            { icon: "🪨", name: "Sun Gate", desc: "Classic viewpoint of the ruins" },
+            { icon: "🏔️", name: "Huayna Picchu", desc: "Steep hike with panoramic views" },
+            { icon: "🌄", name: "Sunrise over the Andes", desc: "Magical morning light" },
+            { icon: "🛤️", name: "Inca Trail", desc: "Famous multi-day trek" },
+            { icon: "🏛️", name: "Temple of the Sun", desc: "Sacred Incan structure" }
+          ],
+          gallery: [
+            "https://images.unsplash.com/photo-1580130718646-9f694209b207?w=800",
+            "https://images.unsplash.com/photo-1501594907352-7e242c379b08?w=800",
+            "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=800",
+            "https://images.unsplash.com/photo-1518709268805-4e9042af5929?w=800"
+          ]
+        },
+        kyoto: {
+          title: "Kyoto, Japan",
+          subtitle: "Heart of Traditional Japan",
+          hero: "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80",
+          description: "Kyoto is Japan's cultural capital, filled with ancient temples, beautiful gardens, traditional tea houses, and geisha districts.",
+          famous: [
+            { icon: "🦊", name: "Fushimi Inari Shrine", desc: "Thousands of red torii gates" },
+            { icon: "🎋", name: "Arashiyama Bamboo Grove", desc: "Tall bamboo forest path" },
+            { icon: "🏯", name: "Kinkaku-ji (Golden Pavilion)", desc: "Zen temple covered in gold leaf" },
+            { icon: "🌸", name: "Gion District", desc: "Geisha culture and traditional teahouses" },
+            { icon: "🍵", name: "Traditional Tea Ceremony", desc: "Experience matcha preparation" }
+          ],
+          gallery: [
+            "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=800",
+            "https://images.unsplash.com/photo-1553356084-58ef4a67b2a7?w=800",
+            "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=800",
+            "https://images.unsplash.com/photo-1526470499-4c2a7e6e8f3c?w=800"
+          ]
+        },
+        capetown: {
+          title: "Cape Town, South Africa",
+          subtitle: "Where Ocean Meets Mountain",
+          hero: "https://images.unsplash.com/photo-1569250581609-6a0ec4a7e4e8?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80",
+          description: "Cape Town is famous for Table Mountain, beautiful beaches, vibrant culture, and proximity to wine regions and wildlife.",
+          famous: [
+            { icon: "🗻", name: "Table Mountain", desc: "Flat-topped mountain with cable car" },
+            { icon: "🏝️", name: "Boulders Beach", desc: "African penguins" },
+            { icon: "🏖️", name: "Camps Bay", desc: "Luxury beach with mountain views" },
+            { icon: "🍷", name: "Stellenbosch Wine Region", desc: "World-class vineyards" },
+            { icon: "🐧", name: "Cape Point", desc: "Dramatic cliffs & lighthouse" }
+          ],
+          gallery: [
+            "https://images.unsplash.com/photo-1569250581609-6a0ec4a7e4e8?w=800",
+            "https://images.unsplash.com/photo-1580060831874-d89e5e8a7e8e?w=800",
+            "https://images.unsplash.com/photo-1569528262-2e3e2e8e8f8e?w=800",
+            "https://images.unsplash.com/photo-1570549717489-6f3b3e8e8f8e?w=800"
+          ]
+        },
+        banff: {
+          title: "Banff, Canada",
+          subtitle: "Jewel of the Rockies",
+          hero: "https://images.unsplash.com/photo-1540979388789-7cee28a1cdc9?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80",
+          description: "Banff National Park offers turquoise lakes, towering peaks, wildlife, and world-class outdoor activities.",
+          famous: [
+            { icon: "🏞️", name: "Lake Louise", desc: "Turquoise glacial lake with Victoria Glacier" },
+            { icon: "🏔️", name: "Moraine Lake", desc: "Iconic blue lake surrounded by peaks" },
+            { icon: "🚡", name: "Banff Gondola", desc: "Ride to Sulphur Mountain summit" },
+            { icon: "🦌", name: "Wildlife Viewing", desc: "Elk, bears, bighorn sheep" },
+            { icon: "🛣️", name: "Icefields Parkway", desc: "Scenic drive through the Rockies" }
+          ],
+          gallery: [
+            "https://images.unsplash.com/photo-1540979388789-7cee28a1cdc9?w=800",
+            "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800",
+            "https://images.unsplash.com/photo-1517264397986-957197e1e6c9?w=800",
+            "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=800"
+          ]
+        },
+        reykjavik: {
+          title: "Reykjavik, Iceland",
+          subtitle: "Land of Fire & Ice",
+          hero: "https://images.unsplash.com/photo-1476610182048-b07ef625fd2f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80",
+          description: "Reykjavik is the gateway to Iceland's natural wonders — Northern Lights, hot springs, volcanoes, glaciers, and black sand beaches.",
+          famous: [
+            { icon: "🌌", name: "Northern Lights", desc: "Aurora borealis hunting" },
+            { icon: "♨️", name: "Blue Lagoon", desc: "Geothermal spa in lava field" },
+            { icon: "🌋", name: "Golden Circle", desc: "Thingvellir, Geysir, Gullfoss" },
+            { icon: "🖤", name: "Reynisfjara Black Sand Beach", desc: "Basalt columns & dramatic waves" },
+            { icon: "🦋", name: "Hallgrímskirkja Church", desc: "Iconic rocket-shaped landmark" }
+          ],
+          gallery: [
+            "https://images.unsplash.com/photo-1476610182048-b07ef625fd2f?w=800",
+            "https://images.unsplash.com/photo-1505761671935-60b3a0a9b6e2?w=800",
+            "https://images.unsplash.com/photo-1519681393784-d120267933ba?w=800",
+            "https://images.unsplash.com/photo-1517457373958-b7bdd4587205?w=800"
+          ]
+        },
+        queenstown: {
+          title: "Queenstown, New Zealand",
+          subtitle: "Adventure Capital of the World",
+          hero: "https://images.unsplash.com/photo-1516426122078-c23e76319801?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80",
+          description: "Queenstown offers adrenaline-pumping activities, stunning fjords, lakes, mountains, and luxury experiences.",
+          famous: [
+            { icon: "🪂", name: "Bungee Jumping", desc: "Kawarau Bridge – original bungee site" },
+            { icon: "⛴️", name: "Milford Sound", desc: "Dramatic fjord cruises" },
+            { icon: "⛷️", name: "Remarkables Skiing", desc: "World-class winter sports" },
+            { icon: "🚁", name: "Heli-Hiking & Jet Boating", desc: "Thrilling outdoor adventures" },
+            { icon: "🏞️", name: "Lake Wakatipu", desc: "Scenic lake with mountain views" }
+          ],
+          gallery: [
+            "https://images.unsplash.com/photo-1516426122078-c23e76319801?w=800",
+            "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800",
+            "https://images.unsplash.com/photo-1519681393784-d120267933ba?w=800",
+            "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=800"
+          ]
+        },
+        maldives: {
+          title: "Maldives",
+          subtitle: "Tropical Paradise Over Water",
+          hero: "https://images.unsplash.com/photo-1514282401047-d9a3e1c4e6e8?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80",
+          description: "The Maldives is famous for overwater villas, crystal-clear lagoons, coral reefs, and ultimate luxury relaxation.",
+          famous: [
+            { icon: "🏝️", name: "Overwater Bungalows", desc: "Iconic private villas above the sea" },
+            { icon: "🐠", name: "Coral Reefs & Snorkeling", desc: "Vibrant marine life" },
+            { icon: "🪸", name: "Manta Ray & Whale Shark Spotting", desc: "World-class diving" },
+            { icon: "🌅", name: "Sunset Cruises", desc: "Romantic dolphin watching" },
+            { icon: "🍹", name: "Private Island Resorts", desc: "Luxury all-inclusive experiences" }
+          ],
+          gallery: [
+            "https://images.unsplash.com/photo-1514282401047-d9a3e1c4e6e8?w=800",
+            "https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=800",
+            "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800",
+            "https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=800"
+          ]
+        }
+      };
+
+      const dest = destinations[slug.toLowerCase()];
+      if (!dest) return alert("Destination details coming soon!");
+
+      document.getElementById('detailHero').style.backgroundImage = `url('${dest.hero}')`;
+      document.getElementById('detailTitle').textContent = dest.title;
+      document.getElementById('detailSubtitle').textContent = dest.subtitle;
+      document.getElementById('detailDesc').textContent = dest.description;
+
+      const famousHTML = dest.famous.map(item => `
+        <div class="bg-gradient-to-br from-zinc-50 to-amber-50/30 dark:from-zinc-800 dark:to-zinc-700 p-6 rounded-2xl shadow-lg hover:shadow-2xl transition-all hover:scale-[1.03] border border-amber-200/40 dark:border-amber-800/30">
+          <div class="text-5xl mb-4">${item.icon}</div>
+          <h4 class="text-xl font-bold mb-2 accent-teal">${item.name}</h4>
+          <p class="text-zinc-600 dark:text-zinc-400">${item.desc}</p>
+        </div>
+      `).join('');
+      document.getElementById('famousThings').innerHTML = famousHTML;
+
+      const galleryHTML = dest.gallery.map(img => `
+        <img src="${img}" alt="${dest.title}" class="rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-500 hover:scale-105 object-cover h-64 w-full">
+      `).join('');
+      document.getElementById('detailGallery').innerHTML = galleryHTML;
+
+      document.getElementById('detailPage').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      window.scrollTo(0, 0);
+    }
+
+    function closeDetailPage() {
+      document.getElementById('detailPage').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    // ────────────────────────────────────────────────
+    // Redirect to Google Flights
+    // ────────────────────────────────────────────────
+    function startPlanningTrip() {
+      const destinationTitle = document.getElementById('detailTitle').textContent.trim();
+
+      const airportCodes = {
+        "Paris, France": "CDG",
+        "Tokyo, Japan": "NRT",
+        "New York City, USA": "JFK",
+        "Rome, Italy": "FCO",
+        "Bali, Indonesia": "DPS",
+        "Santorini, Greece": "JTR",
+        "Dubai, UAE": "DXB",
+        "Sydney, Australia": "SYD",
+        "Machu Picchu, Peru": "CUZ",
+        "Kyoto, Japan": "KIX",
+        "Cape Town, South Africa": "CPT",
+        "Banff, Canada": "YYC",
+        "Reykjavik, Iceland": "KEF",
+        "Queenstown, New Zealand": "ZQN",
+        "Maldives": "MLE"
+      };
+
+      const arrival = airportCodes[destinationTitle] || "XXX";
+      const departure = "MAA"; // Chennai
+
+      const today = new Date();
+      const depart = new Date(today);
+      depart.setMonth(today.getMonth() + 3);
+      const ret = new Date(depart);
+      ret.setDate(depart.getDate() + 10);
+
+      const depStr = depart.toISOString().split('T')[0].replace(/-/g, '');
+      const retStr = ret.toISOString().split('T')[0].replace(/-/g, '');
+
+      const url = `https://www.google.com/travel/flights?hl=en#flt=${departure}.${arrival}.${depStr}*${arrival}.${departure}.${retStr}`;
+
+      window.open(url, '_blank');
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeDetailPage();
+    });
+
+    checkAuth();
+    if (!location.hash) location.hash = '#home';
+  </script>
+</body>
+</html>
